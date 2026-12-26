@@ -33,5 +33,6 @@
   "dragFlag": "Przeciągnij · Prawy przycisk oznacza minę",
   "rightFlag": "Prawy przycisk oznacza minę",
   "mineCount": "Pozostałe miny: %1",
-  "impossible": "Niemożliwy"
+  "impossible": "Niemożliwy",
+  "mineUnits": "min"
 }

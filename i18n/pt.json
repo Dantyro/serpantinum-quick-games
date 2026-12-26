@@ -33,5 +33,6 @@
   "dragFlag": "Arraste para mover · Clique direito para marcar",
   "rightFlag": "Clique direito para marcar minas",
   "mineCount": "Minas restantes: %1",
-  "impossible": "Impossível"
+  "impossible": "Impossível",
+  "mineUnits": "minas"
 }

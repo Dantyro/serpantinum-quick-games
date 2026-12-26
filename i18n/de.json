@@ -33,5 +33,6 @@
   "dragFlag": "Ziehen zum Scrollen · Rechtsklick zum Markieren",
   "rightFlag": "Rechtsklick zum Markieren",
   "mineCount": "Minen übrig: %1",
-  "impossible": "Unmöglich"
+  "impossible": "Unmöglich",
+  "mineUnits": "Minen"
 }
