@@ -1,11 +1,16 @@
 import QtQuick
+import QtQuick.Window
 import qs.sdk
 import "GameLogic.js" as Logic
 
 QuickActionTab {
     id: root
     property real preferredWidth: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370)
-    property real preferredExtraLength: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480)
+    property real preferredExtraLength: {
+        var requested = plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480);
+        var available = Screen.height > 0 ? Screen.height - plugin.s(100) : requested;
+        return Math.min(requested, Math.max(plugin.s(160), available));
+    }
     property var interceptedShortcuts: game === 1 && running ? ["Up", "Down", "Left", "Right"] : []
     property int game: 0
     readonly property var names: [tr("mines"), tr("snake"), tr("tic"), tr("memory")]
@@ -27,11 +32,49 @@ QuickActionTab {
     function say(key, args) {
         messageKey = key; messageArgs = args || [];
     }
+    readonly property color cellColor: distinctCell(plugin.theme.surface1, plugin.theme.surface0)
+    readonly property color openCellColor: plugin.theme.surface0
+    function luminance(c) {
+        function linear(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+        return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b);
+    }
+    function contrast(a, b) {
+        var x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+    function distinctCell(candidate, background) {
+        if (contrast(candidate, background) >= 1.6) return candidate;
+        var target = plugin.theme.text;
+        for (var i = 1; i <= 10; ++i) {
+            var t = i / 10;
+            var mixed = Qt.rgba(candidate.r * (1-t) + target.r * t, candidate.g * (1-t) + target.g * t, candidate.b * (1-t) + target.b * t, 1);
+            if (contrast(mixed, background) >= 1.6) return mixed;
+        }
+        return target;
+    }
+    function readable(foreground, background) {
+        if (contrast(foreground, background) >= 4.5) return foreground;
+        var target = contrast(plugin.theme.text, background) >= contrast(plugin.theme.crust, background)
+            ? plugin.theme.text : plugin.theme.crust;
+        if (contrast(target, background) < 4.5)
+            target = contrast(Qt.color("white"), background) >= contrast(Qt.color("black"), background) ? Qt.color("white") : Qt.color("black");
+        for (var i = 1; i <= 10; ++i) {
+            var t = i / 10;
+            var mixed = Qt.rgba(foreground.r * (1-t) + target.r * t, foreground.g * (1-t) + target.g * t, foreground.b * (1-t) + target.b * t, 1);
+            if (contrast(mixed, background) >= 4.5) return mixed;
+        }
+        return target;
+    }
+    function mineNumberColor(n) {
+        var colors = [plugin.theme.text, plugin.theme.blue, plugin.theme.green, plugin.theme.red,
+                      plugin.theme.mauve, plugin.theme.peach, plugin.theme.teal, plugin.theme.text, plugin.theme.text];
+        return readable(colors[n] || plugin.theme.text, openCellColor);
+    }
     property int mineMode: 0
     readonly property var mineModes: [
-        {label: "Fácil", w: 8, h: 8, count: 10},
-        {label: "Normal", w: 16, h: 16, count: 40},
-        {label: "Difícil", w: 30, h: 16, count: 99}
+        {w: 8, h: 8, count: 10},
+        {w: 16, h: 16, count: 40},
+        {w: 30, h: 16, count: 99}
     ]
     readonly property int mineW: mineModes[mineMode].w
     readonly property int mineH: mineModes[mineMode].h
@@ -48,8 +91,7 @@ QuickActionTab {
     property bool ended: false
     property var snake: []
     property int direction: 1
-    property int nextDirection: 1
-    property bool queued: false
+    property var directionQueue: []
     property int food: -1
     readonly property int pointsPerApple: 4
     property int score: 0
@@ -78,7 +120,7 @@ QuickActionTab {
             say("openFirst");
         } else if (game === 1) {
             snake = [101, 100, 99];
-            direction = 1; nextDirection = 1; queued = false;
+            direction = 1; directionQueue = [];
             food = Logic.foodAt(snake, 16, 12);
             score = 0;
             say("startSnake");
@@ -118,7 +160,9 @@ QuickActionTab {
         if (ended) return;
         var a = mines.map(function(c) { return {mine:c.mine, near:c.near, open:c.open, flag:c.flag}; });
         if (right || flagMode) {
-            if (!a[i].open) a[i].flag = !a[i].flag;
+            if (a[i].open) return;
+            a[i].flag = !a[i].flag;
+            say("mineCount", [mineCount - a.filter(function(c) { return c.flag; }).length]);
         } else {
             if (a[i].flag || a[i].open) return;
             if (!planted) {
@@ -141,11 +185,12 @@ QuickActionTab {
         mines = a;
     }
     function steer(d) {
-        if (queued || (d + 2) % 4 === direction) return;
-        nextDirection = d; queued = true;
+        var last = directionQueue.length ? directionQueue[directionQueue.length - 1] : direction;
+        if (directionQueue.length >= 2 || d === last || (d + 2) % 4 === last) return;
+        directionQueue = directionQueue.concat([d]);
     }
     function stepSnake() {
-        direction = nextDirection; queued = false;
+        if (directionQueue.length) { direction = directionQueue[0]; directionQueue = directionQueue.slice(1); }
         var head = snake[0], x = head % 16, y = Math.floor(head / 16);
         if (direction === 0) y--;
         if (direction === 1) x++;
@@ -301,7 +346,7 @@ QuickActionTab {
             }
             PluginText {
                 visible: root.game === 0
-                text: root.mineW + " × " + root.mineH + " · " + root.mineCount + " minas"
+                text: root.mineW + " × " + root.mineH + " · " + root.mineCount + " " + root.tr("mineUnits")
                 font.pixelSize: plugin.s(11)
             }
         }
@@ -319,8 +364,8 @@ QuickActionTab {
                     width: (turnIndicator.width - turnIndicator.spacing) / 2
                     height: plugin.s(34)
                     radius: plugin.s(9)
-                    color: selected ? (index === 0 ? "#a63842" : "#23649d") : root.surface
-                    border.color: index === 0 ? "#ef5350" : "#42a5f5"
+                    color: selected ? (index === 0 ? plugin.theme.red : plugin.theme.blue) : root.cellColor
+                    border.color: index === 0 ? plugin.theme.red : plugin.theme.blue
                     border.width: selected ? 2 : 1
                     PluginText {
                         anchors.fill: parent
@@ -332,7 +377,7 @@ QuickActionTab {
                         minimumPixelSize: plugin.s(9)
                         font.pixelSize: plugin.s(14)
                         font.bold: parent.selected
-                        color: parent.selected ? "#ffffff" : (parent.index === 0 ? "#ef5350" : "#42a5f5")
+                        color: parent.selected ? root.readable(plugin.theme.crust, parent.color) : root.readable(parent.index === 0 ? plugin.theme.red : plugin.theme.blue, parent.color)
                     }
                 }
             }
@@ -376,15 +421,16 @@ QuickActionTab {
                         width: board.cell
                         height: board.cell
                         radius: root.game === 1 ? 2 : plugin.s(5)
+                        border.width: root.game === 1 ? 0 : 1
+                        border.color: plugin.theme.surface2
                         color: {
                             if (root.game === 0 && mine) {
-                                if (mine.open && mine.mine) return "#e05d70";
-                                if (mine.open) return plugin.theme.surface1;
-                                return root.surface;
+                                if (mine.open && mine.mine) return plugin.theme.red;
+                                return mine.open ? root.openCellColor : root.cellColor;
                             }
-                            if (root.game === 1) return isSnake ? (root.snake[0] === index ? "#a6da95" : "#62a877") : isFood ? "#e05d70" : root.surface;
-                            if (root.game === 3 && root.matched.indexOf(index) >= 0) return "#49795e";
-                            return visibleCard ? root.accent : root.surface;
+                            if (root.game === 1) return isSnake ? (root.snake[0] === index ? plugin.theme.green : plugin.theme.teal) : isFood ? plugin.theme.red : root.cellColor;
+                            if (root.game === 3 && root.matched.indexOf(index) >= 0) return plugin.theme.green;
+                            return visibleCard ? root.accent : root.cellColor;
                         }
                         PluginText {
                             anchors.centerIn: parent
@@ -397,7 +443,12 @@ QuickActionTab {
                                 if (root.game === 3) return tile.visibleCard ? root.cards[tile.index] || "" : "?";
                                 return "";
                             }
-                            color: root.game === 2 ? (root.tic[tile.index] === "X" ? "#ef5350" : "#42a5f5") : root.game === 0 && tile.mine && tile.mine.open && tile.mine.near > 0 && !tile.mine.mine ? ["", "#8ab4f8", "#8bcf9b", "#ef8585", "#b39af8", "#e7a275", "#72c9c5", "#eeeeee", "#cccccc"][tile.mine.near] : root.ink
+                            color: {
+                                if (root.game === 2) return root.readable(root.tic[tile.index] === "X" ? plugin.theme.red : plugin.theme.blue, tile.color);
+                                if (root.game === 3 && tile.visibleCard) return root.readable(plugin.theme.crust, tile.color);
+                                if (root.game === 0 && tile.mine && tile.mine.open && !tile.mine.mine && tile.mine.near > 0) return root.mineNumberColor(tile.mine.near);
+                                return root.readable(root.ink, tile.color);
+                            }
                             font.pixelSize: root.game === 2 ? tile.height * 0.55 : root.game === 3 ? tile.height * 0.4 : tile.height * 0.58
                             font.bold: true
                         }
@@ -463,6 +514,7 @@ QuickActionTab {
                     onClicked: root.startMemory()
                 }
                 PluginButton {
+                    visible: root.game !== 3 || root.memoryStarted
                     text: root.tr("restart")
                     onClicked: root.reset()
                 }

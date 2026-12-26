@@ -1,21 +1,17 @@
 # Quick Games
 
-Plugin para Quick Actions de Serpantinum (SDK 1).
+Four games for Serpantinum Quick Actions, created by Dantyro.
 
-- **Buscaminas** — Fácil 8 × 8 con 10 minas, Normal 16 × 16 con 40 y Difícil 30 × 16 con 99. La primera casilla es segura. Usa el clic derecho o el modo bandera para marcar minas. En los tableros grandes puedes arrastrar para recorrerlos.
-- **Snake** — Flechas, WASD y botones de dirección. Cada manzana suma 4 puntos. Guarda el récord.
-- **Tres en raya** — Tú juegas con X y la CPU con O. La CPU espera 1,2 segundos antes de jugar. El panel indica a quién le toca. La X es roja y la O azul. Elige Fácil (jugadas al azar), Normal (intenta ganar o bloquear) o Imposible (estrategia óptima).
-- **Memoria** — Elige Fácil (4 parejas), Normal (8) o Difícil (12) y pulsa Iniciar.
+- **Minesweeper** — Easy 8 × 8 with 10 mines, Normal 16 × 16 with 40, and Hard 30 × 16 with 99. The first cell is safe. Right-click or use flag mode to mark mines. Drag to pan larger boards.
+- **Snake** — Use arrow keys, WASD, or the direction buttons. Each apple earns 4 points. Your best score is saved.
+- **Tic-tac-toe** — Play as X against the CPU. Choose Easy, Normal, or Impossible. The CPU waits 1.2 seconds before moving.
+- **Memory** — Choose 4, 8, or 12 pairs and press Start.
 
-Idiomas disponibles según el idioma de Serpantinum: español, inglés, alemán, francés, portugués, ruso y polaco. Si el idioma no está disponible, se usa inglés automáticamente.
+The plugin supports English, Spanish, German, French, Portuguese, Russian, and Polish. Unsupported languages fall back to English.
 
-Buscaminas amplía el panel en Normal y Difícil. Si la pantalla es pequeña, puedes arrastrar el tablero.
+## Local development
 
-Autor: Dantyro.
-
-## Desarrollo local
-
-Clona el repositorio y entra en su carpeta antes de ejecutar los comandos.
+Clone the repository and link the plugin from its directory.
 
 ```bash
 git clone https://github.com/Dantyro/serpantinum-quick-games.git
@@ -24,7 +20,12 @@ serpantinum plugin validate .
 serpantinum plugin link .
 ```
 
-Si ya tienes el repositorio descargado, entra en su carpeta y ejecuta los dos comandos de Serpantinum.
+To remove the development link, run `serpantinum plugin unlink dantyro.quick-games`. The source directory remains in place.
 
-Para desvincularlo usa `serpantinum plugin unlink local.quick-games`.
-El enlace carga los archivos desde esta carpeta. No la muevas mientras esté enlazada.
+## Upgrading from a local link
+
+Versions before 1.4.0 used `local.quick-games`. Unlink that ID before installing or linking 1.4.0. The new ID uses a separate settings directory, so previously saved scores may need to be copied manually.
+
+## License
+
+MIT. See LICENSE.

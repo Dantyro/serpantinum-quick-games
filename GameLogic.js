@@ -127,5 +127,6 @@ var english = {
   "dragFlag": "Drag to pan · Right-click to flag",
   "rightFlag": "Right-click to flag mines",
   "mineCount": "Mines remaining: %1",
+  "mineUnits": "mines",
   "impossible": "Impossible"
 };

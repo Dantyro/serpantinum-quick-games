@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "id": "local.quick-games",
+  "id": "dantyro.quick-games",
   "name": "Quick Games",
-  "version": "1.3.2",
-  "description": "Quick Actions games with seven languages and expandable Minesweeper boards.",
+  "version": "1.4.0",
+  "description": "Quick Actions games with Minesweeper, Snake, Tic-tac-toe and Memory in seven languages.",
   "api": 1,
   "tags": [
     "games",
@@ -13,8 +13,8 @@
     "quickActions": [
       {
         "id": "games",
-        "name": "🎮",
-        "icon": "<font size='+1'>󰊗</font>",
+        "name": "@games",
+        "icon": "󰊗",
         "file": "GamesTab.qml"
       }
     ]
