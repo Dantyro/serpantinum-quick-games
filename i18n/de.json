@@ -32,5 +32,6 @@
   "restart": "Neustart",
   "dragFlag": "Ziehen zum Scrollen · Rechtsklick zum Markieren",
   "rightFlag": "Rechtsklick zum Markieren",
-  "mineCount": "Minen übrig: %1"
+  "mineCount": "Minen übrig: %1",
+  "impossible": "Unmöglich"
 }

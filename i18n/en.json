@@ -32,5 +32,6 @@
   "restart": "Restart",
   "dragFlag": "Drag to pan · Right-click to flag",
   "rightFlag": "Right-click to flag mines",
-  "mineCount": "Mines remaining: %1"
+  "mineCount": "Mines remaining: %1",
+  "impossible": "Impossible"
 }

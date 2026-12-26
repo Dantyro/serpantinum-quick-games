@@ -32,5 +32,6 @@
   "restart": "Recommencer",
   "dragFlag": "Glissez pour défiler · Clic droit pour marquer",
   "rightFlag": "Clic droit pour marquer les mines",
-  "mineCount": "Mines restantes : %1"
+  "mineCount": "Mines restantes : %1",
+  "impossible": "Impossible"
 }
