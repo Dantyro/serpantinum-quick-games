@@ -1,6 +1,6 @@
 # Quick Games
 
-Plugin local para Quick Actions de Serpantinum (SDK 1).
+Plugin para Quick Actions de Serpantinum (SDK 1).
 
 - **Buscaminas** — Fácil 8 × 8 con 10 minas, Normal 16 × 16 con 40 y Difícil 30 × 16 con 99. La primera casilla es segura. Usa el clic derecho o el modo bandera para marcar minas. En los tableros grandes puedes arrastrar para recorrerlos.
 - **Snake** — Flechas, WASD y botones de dirección. Guarda el récord.
@@ -9,12 +9,16 @@ Plugin local para Quick Actions de Serpantinum (SDK 1).
 
 ## Desarrollo local
 
+Clona el repositorio y entra en su carpeta antes de ejecutar los comandos.
+
 ```bash
+git clone https://github.com/Dantyro/serpantinum-quick-games.git
+cd serpantinum-quick-games
 serpantinum plugin validate .
 serpantinum plugin link .
 ```
 
+Si ya tienes el repositorio descargado, entra en su carpeta y ejecuta los dos comandos de Serpantinum.
+
 Para desvincularlo usa `serpantinum plugin unlink local.quick-games`.
 El enlace carga los archivos desde esta carpeta. No la muevas mientras esté enlazada.
-
-Este proyecto permanece local.
