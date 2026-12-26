@@ -48,7 +48,9 @@ function availableMoves(board) {
     for (var i = 0; i < 9; ++i) if (!board[i]) free.push(i);
     return free;
 }
-function minimax(board, maximizing, depth) {
+function minimax(board, maximizing, depth, alpha, beta) {
+    if (alpha === undefined) alpha = -Infinity;
+    if (beta === undefined) beta = Infinity;
     var result = winner(board);
     if (result === "O") return 10 - depth;
     if (result === "X") return depth - 10;
@@ -57,8 +59,11 @@ function minimax(board, maximizing, depth) {
     for (var i = 0; i < free.length; ++i) {
         var next = board.slice();
         next[free[i]] = maximizing ? "O" : "X";
-        var value = minimax(next, !maximizing, depth + 1);
+        var value = minimax(next, !maximizing, depth + 1, alpha, beta);
         best = maximizing ? Math.max(best, value) : Math.min(best, value);
+        if (maximizing) alpha = Math.max(alpha, best);
+        else beta = Math.min(beta, best);
+        if (beta <= alpha) break;
     }
     return best;
 }
@@ -67,6 +72,11 @@ function botMove(board, difficulty) {
     if (!free.length) return -1;
     if (difficulty === 0) return shuffled(free)[0];
     if (difficulty === 2) {
+        // The centre or a corner is optimal on the CPU's first reply.
+        if (free.length === 8 && board.indexOf("X") >= 0 && board.indexOf("O") < 0) {
+            if (!board[4]) return 4;
+            return shuffled([0, 2, 6, 8])[0];
+        }
         var best = -Infinity, choices = [];
         for (var n = 0; n < free.length; ++n) {
             var next = board.slice(); next[free[n]] = "O";

@@ -8,7 +8,7 @@ QuickActionTab {
     property real preferredWidth: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370)
     property real preferredExtraLength: {
         var requested = plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480);
-        var available = Screen.height > 0 ? Screen.height - plugin.s(100) : requested;
+        var available = Screen.height > 0 ? Screen.height - plugin.s(340) : requested;
         return Math.min(requested, Math.max(plugin.s(160), available));
     }
     property var interceptedShortcuts: game === 1 && running ? ["Up", "Down", "Left", "Right"] : []
