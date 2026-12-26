@@ -51,6 +51,7 @@ QuickActionTab {
     property int nextDirection: 1
     property bool queued: false
     property int food: -1
+    readonly property int pointsPerApple: 4
     property int score: 0
     property int best: 0
     property bool running: false
@@ -157,10 +158,10 @@ QuickActionTab {
         }
         body.unshift(n); snake = body;
         if (eating) {
-            score++;
+            score += pointsPerApple;
             if (score > best) {
                 best = score;
-                plugin.setSetting("snakeBest", best);
+                plugin.setSetting("snakeBestPoints", best);
             }
             food = Logic.foodAt(snake, 16, 12);
             if (food < 0) { running = false; ended = true; say("fullBoard"); }
@@ -199,7 +200,7 @@ QuickActionTab {
         if (flipped.length === 2) { turns++; flipTimer.start(); }
     }
     Component.onCompleted: {
-        best = plugin.setting("snakeBest", 0);
+        best = plugin.setting("snakeBestPoints", plugin.setting("snakeBest", 0) * pointsPerApple);
         reset();
     }
     onActiveChanged: {
