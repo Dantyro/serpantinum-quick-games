@@ -36,6 +36,8 @@ QuickActionTab {
     readonly property int mineW: mineModes[mineMode].w
     readonly property int mineH: mineModes[mineMode].h
     readonly property int mineCount: mineModes[mineMode].count
+    property int ticMode: 0
+    readonly property var ticDifficultyNames: [tr("easy"), tr("normal"), tr("impossible")]
     property int memoryMode: 0
     readonly property var memoryPairs: [4, 8, 12]
     property bool memoryStarted: false
@@ -100,6 +102,8 @@ QuickActionTab {
     function selectMode(n) {
         if (game === 0 && mineMode !== n) {
             mineMode = n; reset(); mineView.contentX = 0; mineView.contentY = 0;
+        } else if (game === 2 && ticMode !== n) {
+            ticMode = n; reset();
         } else if (game === 3 && memoryMode !== n) {
             memoryMode = n; reset();
         }
@@ -178,7 +182,7 @@ QuickActionTab {
     }
     function cpuPlay() {
         if (game !== 2 || !cpuPending || ended) return;
-        var a = tic.slice(), j = Logic.botMove(a);
+        var a = tic.slice(), j = Logic.botMove(a, ticMode);
         if (j >= 0) a[j] = "O";
         tic = a; cpuPending = false;
         var w = Logic.winner(a);
@@ -276,20 +280,20 @@ QuickActionTab {
         Column {
             id: modePicker
             width: parent.width
-            visible: root.game === 0 || root.game === 3
+            visible: root.game === 0 || root.game === 2 || root.game === 3
             spacing: plugin.s(4)
             Row {
                 id: modeRow
                 spacing: plugin.s(5)
                 Repeater {
-                    model: root.difficultyNames
+                    model: root.game === 2 ? root.ticDifficultyNames : root.difficultyNames
                     PluginButton {
                         required property int index
                         required property string modelData
                         width: (modeRow.parent.width - 2 * modeRow.spacing) / 3
                         text: modelData
-                        accentColor: (root.game === 0 ? root.mineMode : root.memoryMode) === index ? root.accent : root.surface
-                        textColor: (root.game === 0 ? root.mineMode : root.memoryMode) === index ? plugin.theme.crust : root.ink
+                        accentColor: (root.game === 0 ? root.mineMode : root.game === 2 ? root.ticMode : root.memoryMode) === index ? root.accent : root.surface
+                        textColor: (root.game === 0 ? root.mineMode : root.game === 2 ? root.ticMode : root.memoryMode) === index ? plugin.theme.crust : root.ink
                         onClicked: root.selectMode(index)
                     }
                 }

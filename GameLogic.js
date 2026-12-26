@@ -43,9 +43,39 @@ function winner(board) {
     }
     return board.indexOf("") < 0 ? "draw" : "";
 }
-function botMove(board) {
+function availableMoves(board) {
     var free = [];
     for (var i = 0; i < 9; ++i) if (!board[i]) free.push(i);
+    return free;
+}
+function minimax(board, maximizing, depth) {
+    var result = winner(board);
+    if (result === "O") return 10 - depth;
+    if (result === "X") return depth - 10;
+    if (result === "draw") return 0;
+    var free = availableMoves(board), best = maximizing ? -Infinity : Infinity;
+    for (var i = 0; i < free.length; ++i) {
+        var next = board.slice();
+        next[free[i]] = maximizing ? "O" : "X";
+        var value = minimax(next, !maximizing, depth + 1);
+        best = maximizing ? Math.max(best, value) : Math.min(best, value);
+    }
+    return best;
+}
+function botMove(board, difficulty) {
+    var free = availableMoves(board);
+    if (!free.length) return -1;
+    if (difficulty === 0) return shuffled(free)[0];
+    if (difficulty === 2) {
+        var best = -Infinity, choices = [];
+        for (var n = 0; n < free.length; ++n) {
+            var next = board.slice(); next[free[n]] = "O";
+            var score = minimax(next, false, 0);
+            if (score > best) { best = score; choices = [free[n]]; }
+            else if (score === best) choices.push(free[n]);
+        }
+        return shuffled(choices)[0];
+    }
     for (var p = 0; p < 2; ++p) {
         for (var j = 0; j < free.length; ++j) {
             var b = board.slice(); b[free[j]] = p === 0 ? "O" : "X";
@@ -53,7 +83,7 @@ function botMove(board) {
         }
     }
     if (free.indexOf(4) >= 0) return 4;
-    return free.length ? shuffled(free)[0] : -1;
+    return shuffled(free)[0];
 }
 function foodAt(body, w, h) {
     var free = [];
@@ -96,5 +126,6 @@ var english = {
   "restart": "Restart",
   "dragFlag": "Drag to pan · Right-click to flag",
   "rightFlag": "Right-click to flag mines",
-  "mineCount": "Mines remaining: %1"
+  "mineCount": "Mines remaining: %1",
+  "impossible": "Impossible"
 };
