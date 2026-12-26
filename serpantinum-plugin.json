@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "local.quick-games",
   "name": "Quick Games",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Quick Actions games with seven languages and expandable Minesweeper boards.",
   "api": 1,
   "tags": [
@@ -14,7 +14,7 @@
       {
         "id": "games",
         "name": "🎮",
-        "icon": "󰊗",
+        "icon": "<font size='+1'>󰊗</font>",
         "file": "GamesTab.qml"
       }
     ]
