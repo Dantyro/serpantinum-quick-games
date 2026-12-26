@@ -302,24 +302,32 @@ QuickActionTab {
         }
         Row {
             id: turnIndicator
+            width: parent.width
             visible: root.game === 2
-            spacing: plugin.s(6)
+            spacing: plugin.s(8)
             Repeater {
-                model: [root.tr("yourTurn"), root.tr("cpuTurn")]
+                model: ["X", "O"]
                 Rectangle {
                     required property int index
                     required property string modelData
                     property bool selected: !root.ended && (root.cpuPending ? index === 1 : index === 0)
-                    width: plugin.s(100)
-                    height: plugin.s(30)
-                    radius: plugin.s(8)
-                    color: selected ? root.accent : root.surface
+                    width: (turnIndicator.width - turnIndicator.spacing) / 2
+                    height: plugin.s(34)
+                    radius: plugin.s(9)
+                    color: selected ? (index === 0 ? "#a63842" : "#23649d") : root.surface
+                    border.color: index === 0 ? "#ef5350" : "#42a5f5"
+                    border.width: selected ? 2 : 1
                     PluginText {
-                        anchors.centerIn: parent
-                        text: parent.modelData
-                        color: parent.selected ? plugin.theme.crust : root.ink
+                        anchors.fill: parent
+                        anchors.margins: plugin.s(4)
+                        text: root.tr(parent.index === 0 ? "yourTurn" : "cpuTurn")
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: plugin.s(9)
+                        font.pixelSize: plugin.s(14)
                         font.bold: parent.selected
-                        font.pixelSize: plugin.s(13)
+                        color: parent.selected ? "#ffffff" : (parent.index === 0 ? "#ef5350" : "#42a5f5")
                     }
                 }
             }
@@ -384,7 +392,7 @@ QuickActionTab {
                                 if (root.game === 3) return tile.visibleCard ? root.cards[tile.index] || "" : "?";
                                 return "";
                             }
-                            color: root.game === 0 && tile.mine && tile.mine.open && tile.mine.near > 0 && !tile.mine.mine ? ["", "#8ab4f8", "#8bcf9b", "#ef8585", "#b39af8", "#e7a275", "#72c9c5", "#eeeeee", "#cccccc"][tile.mine.near] : root.ink
+                            color: root.game === 2 ? (root.tic[tile.index] === "X" ? "#ef5350" : "#42a5f5") : root.game === 0 && tile.mine && tile.mine.open && tile.mine.near > 0 && !tile.mine.mine ? ["", "#8ab4f8", "#8bcf9b", "#ef8585", "#b39af8", "#e7a275", "#72c9c5", "#eeeeee", "#cccccc"][tile.mine.near] : root.ink
                             font.pixelSize: root.game === 2 ? tile.height * 0.55 : root.game === 3 ? tile.height * 0.4 : tile.height * 0.58
                             font.bold: true
                         }

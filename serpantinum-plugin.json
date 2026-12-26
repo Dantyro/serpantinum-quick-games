@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "local.quick-games",
   "name": "Quick Games",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Quick Actions games with seven languages and expandable Minesweeper boards.",
   "api": 1,
   "tags": [
