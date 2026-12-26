@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "local.quick-games",
   "name": "Quick Games",
-  "version": "1.1.0",
-  "description": "Buscaminas, Snake, tres en raya y memoria en Quick Actions.",
+  "version": "1.2.0",
+  "description": "Quick Actions games with seven languages and expandable Minesweeper boards.",
   "api": 1,
   "tags": [
     "games",
@@ -20,8 +20,9 @@
     ]
   },
   "authors": [
-    "Quick Games contributors"
+    "Dantyro"
   ],
   "license": "MIT",
-  "serpantinum": ">=2.8.0"
+  "serpantinum": ">=2.8.0",
+  "i18n": "i18n"
 }

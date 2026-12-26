@@ -4,15 +4,27 @@ import "GameLogic.js" as Logic
 
 QuickActionTab {
     id: root
-    property real preferredWidth: plugin.s(370)
-    property real preferredExtraLength: plugin.s(480)
+    property real preferredWidth: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370)
+    property real preferredExtraLength: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480)
     property var interceptedShortcuts: game === 1 && running ? ["Up", "Down", "Left", "Right"] : []
     property int game: 0
-    readonly property var names: ["Buscaminas", "Snake", "Tres en raya", "Memoria"]
+    readonly property var names: [tr("mines"), tr("snake"), tr("tic"), tr("memory")]
+    readonly property var difficultyNames: [tr("easy"), tr("normal"), tr("hard")]
     readonly property color ink: plugin.theme.text
     readonly property color surface: plugin.theme.surface0
     readonly property color accent: plugin.theme.mauve
-    property string message: ""
+    property string messageKey: ""
+    property var messageArgs: []
+    readonly property string message: tr(messageKey, messageArgs)
+    function tr(key, args) {
+        if (!key) return "";
+        var value = plugin.t(key, key);
+        if (args) for (var i = 0; i < args.length; ++i) value = value.replace("%" + (i + 1), String(args[i]));
+        return value;
+    }
+    function say(key, args) {
+        messageKey = key; messageArgs = args || [];
+    }
     property int mineMode: 0
     readonly property var mineModes: [
         {label: "Fácil", w: 8, h: 8, count: 10},
@@ -52,26 +64,26 @@ QuickActionTab {
         cpuPending = false;
         memoryStarted = false;
         ended = false;
-        message = "";
+        say("");
         flagMode = false;
         if (game === 0) {
             planted = false;
             mineView.contentX = 0; mineView.contentY = 0;
             mines = Array.from({length: mineW * mineH}, function() { return {mine:false, near:0, open:false, flag:false}; });
-            message = "Abre una casilla para empezar";
+            say("openFirst");
         } else if (game === 1) {
             snake = [101, 100, 99];
             direction = 1; nextDirection = 1; queued = false;
             food = Logic.foodAt(snake, 16, 12);
             score = 0;
-            message = "Pulsa Iniciar para jugar";
+            say("startSnake");
         } else if (game === 2) {
             tic = Array(9).fill("");
-            message = "Tu turno · X";
+            say("yourTurn");
         } else {
             cards = [];
             matched = []; flipped = []; pairs = 0; turns = 0;
-            message = "Elige la dificultad y pulsa Iniciar";
+            say("chooseMemory");
         }
     }
     function startMemory() {
@@ -81,7 +93,7 @@ QuickActionTab {
         cards = Logic.shuffled(deck);
         matched = []; flipped = []; pairs = 0; turns = 0;
         memoryStarted = true;
-        message = "Parejas: 0/" + memoryPairs[memoryMode];
+        say("pairs", [memoryPairs[memoryMode]]);
     }
     function selectMode(n) {
         if (game === 0 && mineMode !== n) {
@@ -111,12 +123,12 @@ QuickActionTab {
             if (a[i].mine) {
                 ended = true;
                 for (var k = 0; k < a.length; ++k) if (a[k].mine) a[k].open = true;
-                message = "¡Mina! Fin de la partida";
+                say("gameOver");
             } else {
                 Logic.reveal(a, i, mineW, mineH);
                 if (a.filter(function(c) { return !c.mine && c.open; }).length === mineW * mineH - mineCount) {
-                    ended = true; message = "¡Tablero completado!";
-                } else message = "Minas restantes: " + (mineCount - a.filter(function(c) { return c.flag; }).length);
+                    ended = true; say("fullBoard");
+                } else say("mineCount", [mineCount - a.filter(function(c) { return c.flag; }).length]);
             }
         }
         mines = a;
@@ -135,7 +147,7 @@ QuickActionTab {
         var n = y * 16 + x, eating = n === food;
         var body = eating ? snake.slice() : snake.slice(0, -1);
         if (x < 0 || x >= 16 || y < 0 || y >= 12 || body.indexOf(n) >= 0) {
-            running = false; ended = true; message = "Fin de partida"; return;
+            running = false; ended = true; say("gameOver"); return;
         }
         body.unshift(n); snake = body;
         if (eating) {
@@ -145,13 +157,13 @@ QuickActionTab {
                 plugin.setSetting("snakeBest", best);
             }
             food = Logic.foodAt(snake, 16, 12);
-            if (food < 0) { running = false; ended = true; message = "¡Tablero completo!"; }
+            if (food < 0) { running = false; ended = true; say("fullBoard"); }
         }
     }
     function toggleSnake() {
         if (ended) reset();
         running = !running;
-        message = running ? "Usa flechas o WASD" : "En pausa";
+        say(running ? "snakeKeys" : "paused");
         forceActiveFocus();
     }
     function ticClick(i) {
@@ -160,7 +172,7 @@ QuickActionTab {
         var w = Logic.winner(a);
         if (w) { finishTic(w); return; }
         cpuPending = true;
-        message = "Turno de la CPU · O";
+        say("cpuTurn");
     }
     function cpuPlay() {
         if (game !== 2 || !cpuPending || ended) return;
@@ -169,11 +181,11 @@ QuickActionTab {
         tic = a; cpuPending = false;
         var w = Logic.winner(a);
         if (w) finishTic(w);
-        else message = "Tu turno · X";
+        else say("yourTurn");
     }
     function finishTic(w) {
         ended = true; cpuPending = false;
-        message = w === "draw" ? "Empate" : w === "X" ? "¡Ganaste!" : "Ganó la CPU";
+        say(w === "draw" ? "draw" : w === "X" ? "youWin" : "cpuWin");
     }
     function cardClick(i) {
         if (!memoryStarted || flipped.length >= 2 || flipped.indexOf(i) >= 0 || matched.indexOf(i) >= 0) return;
@@ -185,7 +197,7 @@ QuickActionTab {
         reset();
     }
     onActiveChanged: {
-        if (!active && running) { running = false; message = "En pausa"; }
+        if (!active && running) { running = false; say("paused"); }
     }
     Timer {
         interval: 145
@@ -208,7 +220,8 @@ QuickActionTab {
                 root.pairs++;
             }
             root.flipped = [];
-            root.message = root.pairs === root.memoryPairs[root.memoryMode] ? "¡Completado en " + root.turns + " turnos!" : "Parejas: " + root.pairs + "/" + root.memoryPairs[root.memoryMode] + " · Turnos: " + root.turns;
+            if (root.pairs === root.memoryPairs[root.memoryMode]) root.say("complete", [root.turns]);
+            else root.say("progress", [root.pairs, root.memoryPairs[root.memoryMode], root.turns]);
         }
     }
     focus: true
@@ -229,7 +242,7 @@ QuickActionTab {
         spacing: plugin.s(9)
         PluginText {
             id: titleLabel
-            text: "Juegos"
+            text: root.tr("games")
             font.pixelSize: plugin.s(22)
             font.bold: true
         }
@@ -267,7 +280,7 @@ QuickActionTab {
                 id: modeRow
                 spacing: plugin.s(5)
                 Repeater {
-                    model: ["Fácil", "Normal", "Difícil"]
+                    model: root.difficultyNames
                     PluginButton {
                         required property int index
                         required property string modelData
@@ -290,7 +303,7 @@ QuickActionTab {
             visible: root.game === 2
             spacing: plugin.s(6)
             Repeater {
-                model: ["X · Tú", "O · CPU"]
+                model: [root.tr("yourTurn"), root.tr("cpuTurn")]
                 Rectangle {
                     required property int index
                     required property string modelData
@@ -397,7 +410,7 @@ QuickActionTab {
                 visible: root.game === 0
                 spacing: plugin.s(6)
                 PluginButton {
-                    text: root.flagMode ? "Modo bandera: sí" : "Modo bandera: no"
+                    text: root.tr(root.flagMode ? "flagOn" : "flagOff")
                     onClicked: root.flagMode = !root.flagMode
                 }
             }
@@ -405,7 +418,7 @@ QuickActionTab {
                 visible: root.game === 1
                 spacing: plugin.s(6)
                 PluginText {
-                    text: "Puntos " + root.score + " · Récord " + root.best
+                    text: root.tr("points", [root.score]) + " · " + root.tr("best", [root.best])
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: plugin.s(13)
                 }
@@ -426,22 +439,22 @@ QuickActionTab {
                 spacing: plugin.s(6)
                 PluginButton {
                     visible: root.game === 1
-                    text: root.running ? "Pausa" : root.ended ? "Iniciar" : "Iniciar / continuar"
+                    text: root.tr(root.running ? "pause" : root.ended ? "start" : "resume")
                     onClicked: root.toggleSnake()
                 }
                 PluginButton {
                     visible: root.game === 3 && !root.memoryStarted
-                    text: "Iniciar"
+                    text: root.tr("start")
                     onClicked: root.startMemory()
                 }
                 PluginButton {
-                    text: "Reiniciar"
+                    text: root.tr("restart")
                     onClicked: root.reset()
                 }
             }
             PluginText {
                 visible: root.game === 0
-                text: root.mineMode > 0 ? "Arrastra para recorrer · Clic derecho para marcar" : "Clic derecho para marcar minas"
+                text: root.tr(root.mineMode > 0 ? "dragFlag" : "rightFlag")
                 font.pixelSize: plugin.s(11)
             }
         }
