@@ -18,7 +18,9 @@ QuickActionTab {
     readonly property string message: tr(messageKey, messageArgs)
     function tr(key, args) {
         if (!key) return "";
-        var value = plugin.t(key, key);
+        var fallback = Logic.english[key] || key;
+        var value = plugin.t(key, fallback);
+        if (!value || value === key) value = fallback;
         if (args) for (var i = 0; i < args.length; ++i) value = value.replace("%" + (i + 1), String(args[i]));
         return value;
     }

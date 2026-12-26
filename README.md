@@ -7,7 +7,7 @@ Plugin para Quick Actions de Serpantinum (SDK 1).
 - **Tres en raya** — Tú juegas con X y la CPU con O. La CPU espera 1,2 segundos antes de jugar. El panel indica a quién le toca.
 - **Memoria** — Elige Fácil (4 parejas), Normal (8) o Difícil (12) y pulsa Iniciar.
 
-Idiomas disponibles según el idioma de Serpantinum: español, inglés, alemán, francés, portugués, ruso y polaco.
+Idiomas disponibles según el idioma de Serpantinum: español, inglés, alemán, francés, portugués, ruso y polaco. Si el idioma no está disponible, se usa inglés automáticamente.
 
 Buscaminas amplía el panel en Normal y Difícil. Si la pantalla es pequeña, puedes arrastrar el tablero.
 

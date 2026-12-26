@@ -60,3 +60,41 @@ function foodAt(body, w, h) {
     for (var i = 0; i < w * h; ++i) if (body.indexOf(i) < 0) free.push(i);
     return free.length ? free[Math.floor(Math.random() * free.length)] : -1;
 }
+
+// English fallback for languages or keys without a translation.
+var english = {
+  "games": "Games",
+  "mines": "Minesweeper",
+  "snake": "Snake",
+  "tic": "Tic-tac-toe",
+  "memory": "Memory",
+  "easy": "Easy",
+  "normal": "Normal",
+  "hard": "Hard",
+  "openFirst": "Open a cell to start",
+  "startSnake": "Press Start to play",
+  "paused": "Paused",
+  "snakeKeys": "Use arrows or WASD",
+  "gameOver": "Game over",
+  "fullBoard": "Board completed!",
+  "yourTurn": "Your turn · X",
+  "cpuTurn": "CPU's turn · O",
+  "draw": "Draw",
+  "youWin": "You win!",
+  "cpuWin": "CPU wins",
+  "chooseMemory": "Choose a difficulty and press Start",
+  "pairs": "Pairs: 0/%1",
+  "progress": "Pairs: %1/%2 · Turns: %3",
+  "complete": "Completed in %1 turns!",
+  "points": "Score %1",
+  "best": "Best %1",
+  "flagOn": "Flag mode: on",
+  "flagOff": "Flag mode: off",
+  "start": "Start",
+  "resume": "Start / continue",
+  "pause": "Pause",
+  "restart": "Restart",
+  "dragFlag": "Drag to pan · Right-click to flag",
+  "rightFlag": "Right-click to flag mines",
+  "mineCount": "Mines remaining: %1"
+};
