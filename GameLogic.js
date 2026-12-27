@@ -15,19 +15,14 @@ function neighbors(i, w, h) {
     return out;
 }
 function mineField(w, h, count, first) {
-    var total = w * h;
-    var safe = Array(total).fill(false);
-    safe[first] = true;
-    neighbors(first, w, h).forEach(function(i) { safe[i] = true; });
+    var safe = [first].concat(neighbors(first, w, h));
     var candidates = [];
-    for (var i = 0; i < total; ++i) if (!safe[i]) candidates.push(i);
-    var mineMask = Array(total).fill(false);
-    shuffled(candidates).slice(0, count).forEach(function(i) { mineMask[i] = true; });
+    for (var i = 0; i < w * h; ++i) if (safe.indexOf(i) < 0) candidates.push(i);
+    var mines = shuffled(candidates).slice(0, count);
     var cells = [];
-    for (var k = 0; k < total; ++k) {
-        var around = neighbors(k, w, h), near = 0;
-        for (var j = 0; j < around.length; ++j) if (mineMask[around[j]]) near++;
-        cells.push({ mine: mineMask[k], near: near, open: false, flag: false });
+    for (var k = 0; k < w * h; ++k) {
+        var near = neighbors(k, w, h).filter(function(n) { return mines.indexOf(n) >= 0; }).length;
+        cells.push({ mine: mines.indexOf(k) >= 0, near: near, open: false, flag: false });
     }
     return cells;
 }
