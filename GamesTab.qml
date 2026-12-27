@@ -5,11 +5,18 @@ import "GameLogic.js" as Logic
 
 QuickActionTab {
     id: root
-    property real preferredWidth: plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370)
+    readonly property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
+    readonly property bool horizontalEdge: safeActiveEdge === "bottom" || safeActiveEdge === "top"
+    property real preferredWidth: plugin.s(horizontalEdge
+        ? (game === 0 && mineMode > 0 ? (mineMode === 1 ? 460 : 500) : 440)
+        : (game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370))
     property real preferredExtraLength: {
-        var requested = plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480);
-        var available = Screen.height > 0 ? Screen.height - plugin.s(340) : requested;
-        return Math.min(requested, Math.max(plugin.s(160), available));
+        var horizontalRequest = game === 0 && mineMode > 0 ? (mineMode === 1 ? 900 : 1120) : 760;
+        var verticalRequest = game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480;
+        var requested = plugin.s(horizontalEdge ? horizontalRequest : verticalRequest);
+        var screenLength = horizontalEdge ? Screen.width : Screen.height;
+        var available = screenLength > 0 ? screenLength - plugin.s(horizontalEdge ? 220 : 340) : requested;
+        return Math.min(requested, Math.max(plugin.s(horizontalEdge ? 480 : 160), available));
     }
     property var interceptedShortcuts: game === 1 && running ? ["Up", "Down", "Left", "Right"] : []
     property int game: 0
@@ -403,10 +410,13 @@ QuickActionTab {
                 id: board
                 x: Math.max(0, (mineView.width - width) / 2)
                 y: Math.max(0, (mineView.height - height) / 2)
-                property int cols: root.game === 0 ? root.mineW : root.game === 1 ? 16 : root.game === 2 ? 3 : root.memoryMode === 0 ? 4 : root.memoryMode === 1 ? 4 : 6
-                property int rows: root.game === 0 ? root.mineH : root.game === 1 ? 12 : root.game === 2 ? 3 : Math.ceil(root.memoryPairs[root.memoryMode] * 2 / cols)
+                property bool transposeMines: root.game === 0 && root.horizontalEdge
+                property int cols: root.game === 0 ? (transposeMines ? root.mineH : root.mineW) : root.game === 1 ? 16 : root.game === 2 ? 3 : root.memoryMode === 0 ? 4 : root.memoryMode === 1 ? 4 : 6
+                property int rows: root.game === 0 ? (transposeMines ? root.mineW : root.mineH) : root.game === 1 ? 12 : root.game === 2 ? 3 : Math.ceil(root.memoryPairs[root.memoryMode] * 2 / cols)
                 property real gap: root.game === 1 || (root.game === 0 && root.mineMode > 0) ? 1 : plugin.s(3)
-                property real cell: root.game === 0 && root.mineMode > 0 ? Math.max(plugin.s(22), Math.min((boardArea.width - gap * (cols - 1)) / cols, (boardArea.height - gap * (rows - 1)) / rows)) : Math.max(1, Math.min((boardArea.width - gap * (cols - 1)) / cols, (boardArea.height - gap * (rows - 1)) / rows))
+                property real cell: root.game === 0 && root.mineMode > 0
+                    ? Math.max(plugin.s(root.horizontalEdge ? 16 : 22), Math.min((boardArea.width - gap * (cols - 1)) / cols, (boardArea.height - gap * (rows - 1)) / rows))
+                    : Math.max(1, Math.min((boardArea.width - gap * (cols - 1)) / cols, (boardArea.height - gap * (rows - 1)) / rows))
                 columns: cols
                 spacing: gap
                 Repeater {
@@ -414,7 +424,8 @@ QuickActionTab {
                     Rectangle {
                         id: tile
                         required property int index
-                        property var mine: root.game === 0 ? root.mines[index] : null
+                        property int logicalIndex: board.transposeMines ? (index % board.cols) * root.mineW + Math.floor(index / board.cols) : index
+                        property var mine: root.game === 0 ? root.mines[logicalIndex] : null
                         property bool isSnake: root.game === 1 && root.snake.indexOf(index) >= 0
                         property bool isFood: root.game === 1 && root.food === index
                         property bool visibleCard: root.game === 3 && (root.flipped.indexOf(index) >= 0 || root.matched.indexOf(index) >= 0)
@@ -458,7 +469,7 @@ QuickActionTab {
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             cursorShape: Qt.PointingHandCursor
                             onClicked: function(mouse) {
-                                if (root.game === 0) root.mineClick(tile.index, mouse.button === Qt.RightButton);
+                                if (root.game === 0) root.mineClick(tile.logicalIndex, mouse.button === Qt.RightButton);
                                 else if (mouse.button === Qt.LeftButton && root.game === 2) root.ticClick(tile.index);
                                 else if (mouse.button === Qt.LeftButton && root.game === 3) root.cardClick(tile.index);
                             }

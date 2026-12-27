@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "dantyro.quick-games",
   "name": "Quick Games",
-  "version": "1.4.1",
-  "description": "Quick Actions games with Minesweeper, Snake, Tic-tac-toe and Memory in seven languages.",
+  "version": "1.5.0",
+  "description": "Four localized games for Quick Actions, with orientation-aware boards and smoother Minesweeper setup.",
   "api": 1,
   "tags": [
     "games",
