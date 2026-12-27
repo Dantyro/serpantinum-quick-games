@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "dantyro.quick-games",
   "name": "Quick Games",
-  "version": "1.5.0",
-  "description": "Four localized games for Quick Actions, with orientation-aware boards and smoother Minesweeper setup.",
+  "version": "1.5.1",
+  "description": "Four localized Quick Actions games with a full-width panel on top and bottom edges.",
   "api": 1,
   "tags": [
     "games",

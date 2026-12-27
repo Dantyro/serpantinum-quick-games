@@ -7,15 +7,14 @@ QuickActionTab {
     id: root
     readonly property string safeActiveEdge: typeof activeEdge !== "undefined" ? activeEdge : "left"
     readonly property bool horizontalEdge: safeActiveEdge === "bottom" || safeActiveEdge === "top"
-    property real preferredWidth: plugin.s(horizontalEdge
-        ? (game === 0 && mineMode > 0 ? (mineMode === 1 ? 460 : 500) : 440)
-        : (game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370))
+    property real preferredWidth: horizontalEdge
+        ? Math.max(plugin.s(160), Screen.height - plugin.s(24))
+        : plugin.s(game === 0 && mineMode > 0 ? (mineMode === 1 ? 520 : 760) : 370)
     property real preferredExtraLength: {
-        var horizontalRequest = game === 0 && mineMode > 0 ? (mineMode === 1 ? 900 : 1120) : 760;
         var verticalRequest = game === 0 && mineMode > 0 ? (mineMode === 1 ? 640 : 680) : 480;
-        var requested = plugin.s(horizontalEdge ? horizontalRequest : verticalRequest);
+        var requested = horizontalEdge ? Screen.width - plugin.s(24) : plugin.s(verticalRequest);
         var screenLength = horizontalEdge ? Screen.width : Screen.height;
-        var available = screenLength > 0 ? screenLength - plugin.s(horizontalEdge ? 220 : 340) : requested;
+        var available = screenLength > 0 ? screenLength - plugin.s(horizontalEdge ? 24 : 340) : requested;
         return Math.min(requested, Math.max(plugin.s(horizontalEdge ? 480 : 160), available));
     }
     property var interceptedShortcuts: game === 1 && running ? ["Up", "Down", "Left", "Right"] : []

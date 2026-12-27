@@ -9,6 +9,12 @@ Four games for Serpantinum Quick Actions, created by Dantyro. The panel adapts t
 
 The plugin supports English, Spanish, German, French, Portuguese, Russian, and Polish. Unsupported languages fall back to English.
 
+## Update 1.5.1
+
+- When opened from the top or bottom edge, the panel expands to nearly the full screen width and height, like the built-in calculator.
+- Minesweeper uses a landscape board on horizontal edges, with responsive cells for smaller screens.
+- Minefield generation uses lookup masks to reduce repeated scans and allocations.
+
 ## Update 1.5.0
 
 - Quick Actions uses a wide layout when opened from the top or bottom edge, with responsive sizing for the screen.
